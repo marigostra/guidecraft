@@ -29,6 +29,13 @@ Any process may publish messages to a bus. All readers of a bus receive all
 published messages. The bus follows a speed-first model and does not keep
 track of its readers.
 
+Every message carries a unique monotonically increasing sequence number.
+Readers track their own cursors and therefore always know which messages they
+have already read.
+
+Readers are notified about new messages through futexes placed in shared
+memory.
+
 The service also provides a registry that lets clients obtain the list of
 buses. The registry is itself a dedicated shared-memory segment protected by
 the same process-shared pthread_rwlock synchronization.
@@ -53,6 +60,7 @@ the same process-shared pthread_rwlock synchronization.
 - All readers of a bus receive all published messages.
 - A bus does not keep track of its readers.
 - Readers track their own read cursors.
+- Every message has a unique monotonically increasing sequence number.
 - The fast path of a bus is a ring buffer.
 - The bus follows a speed-first model.
 - A separate slow long-term history store is planned; lagging readers may
@@ -64,6 +72,11 @@ the same process-shared pthread_rwlock synchronization.
 - Shared-memory access is synchronized with pthread_rwlock.
 - The pthread_rwlock is stored in shared memory.
 - The pthread_rwlock is initialized with PTHREAD_PROCESS_SHARED enabled.
+
+### Notifications
+
+- Readers are notified about new messages with futexes.
+- The futexes are stored in shared memory.
 
 ### Registry
 
@@ -90,9 +103,15 @@ The requirements below are based only on the details confirmed so far.
 - All readers of a bus shall receive all published messages.
 - A bus shall not keep track of its readers.
 - Readers shall track their own read cursors.
+- Every message shall carry a unique monotonically increasing sequence
+  number.
+- Readers shall be able to determine, from their cursor, which messages they
+  have already read.
 - A bus shall use a ring buffer as its fast path.
 - The service shall provide a slow long-term history store so that lagging
   readers can retrieve messages they missed.
+- Readers shall be notified about new messages with futexes stored in shared
+  memory.
 - The service shall provide clients with a way to obtain the current list of
   buses.
 - The bus registry shall be stored in a dedicated shared-memory segment.
@@ -109,6 +128,7 @@ The requirements below are based only on the details confirmed so far.
 - The bus fast path shall prioritize speed.
 - Shared-memory synchronization shall use process-shared pthread_rwlock
   primitives.
+- Futex-based notification shall be used for new-message signaling.
 
 ## Open Design Questions
 
@@ -118,12 +138,11 @@ specification once clarified.
 - Where reader cursors are stored: in reader-private memory or in shared
   memory.
 - The exact in-memory layout of a bus and its ring-buffer slots.
-- Whether each slot carries a monotonically increasing sequence number.
+- Whether the sequence number is stored inside each ring-buffer slot or
+  tracked separately.
 - The maximum message size and the behavior when a message is larger than
   the ring buffer.
 - The publisher behavior when the ring buffer is full.
-- How readers are notified about new data: polling, eventfd, futex, or a
-  process-shared condition variable.
 - How the long-term history store is addressed and how readers fetch missed
   messages from it.
 - How a dead process that holds the pthread_rwlock is handled.
