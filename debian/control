@@ -1,0 +1,17 @@
+Source: guidecraft
+Section: utils
+Priority: optional
+Maintainer: Michael Pozhidaev <msp@luwrain.org>
+Build-Depends: debhelper-compat (= 13), cargo, rustc
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+Homepage: https://marigostra.ru
+
+Package: guidecraft
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: accessibility IPC message bus service
+ GuideCraft is an accessibility toolkit for the blind providing a new
+ kind of inter-process communication. This package provides the
+ message bus service daemon.
+

@@ -1,0 +1,11 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: guidecraft
+Upstream-Contact: Michael Pozhidaev <msp@luwrain.org>
+Source: https://luwrain.org/guidecraft
+
+Files: *
+Copyright: 2024-2026 Michael Pozhidaev <msp@luwrain.org>
+License: BUSL-1.1
+ The complete text of the Business Source License 1.1 is provided in
+ the LICENSE file distributed with the upstream source.
+

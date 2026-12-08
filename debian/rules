@@ -1,0 +1,24 @@
+#!/usr/bin/make -f
+
+export DH_VERBOSE = 1
+
+%:
+	dh $@
+
+override_dh_auto_clean:
+	cargo clean || true
+
+override_dh_auto_build:
+	cargo build --release --locked
+
+override_dh_auto_test:
+	cargo test --locked
+
+override_dh_auto_install:
+	install -D -m 0755 target/release/guidecraft \
+		$(CURDIR)/debian/guidecraft/usr/bin/guidecraft
+	install -D -m 0644 debian/guidecraft.conf \
+		$(CURDIR)/debian/guidecraft/etc/guidecraft/config
+	install -D -m 0644 debian/guidecraft.service \
+		$(CURDIR)/debian/guidecraft/lib/systemd/system/guidecraft.service
+

@@ -1,0 +1,11 @@
+[Unit]
+Description=GuideCraft accessibility message bus service
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/guidecraft /etc/guidecraft/config
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+
