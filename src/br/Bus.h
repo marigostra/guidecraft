@@ -1,7 +1,15 @@
 
 #pragma once
-#include <string>
-namespace GuideCraft {
+
+namespace GuideCraft
+{
+  struct ControlBlock
+  {
+    pthread_cond_t cv;
+    pthread_mutex_t lock ;
+    pthread_rwlock_t rwLock;
+  };
+  
   class Bus
   {
   public:
@@ -10,12 +18,18 @@ namespace GuideCraft {
     virtual ~Bus() { close(); }
 
   public:
-    void open();
+    void openMaster();
+    void openClient();
     void close();
 
   private:
+    std::string getControlShmName() const;
+
+  private:
     const std::string name;
-    int shm;
-    pthread_rwlock_t rwLock;
+    int shmControlFd{-1}, shmDataFd{-1};
+    ControlBlock* controlBlock{nullptr};
+    void* dataBlock{nullptr};
   };
+  
 }

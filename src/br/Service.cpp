@@ -9,5 +9,5 @@ using namespace std;
 void Service::run()
 {
   GuideCraft::Bus b("proba");
-  b.open();
+  //  b.open();
 }
