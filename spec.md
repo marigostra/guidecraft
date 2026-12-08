@@ -60,12 +60,30 @@ the same process-shared pthread_rwlock synchronization.
 - All readers of a bus receive all published messages.
 - A bus does not keep track of its readers.
 - Readers track their own read cursors.
+- Reader cursors are stored in reader-private memory, not in shared memory.
 - Every message has a unique monotonically increasing sequence number.
 - The fast path of a bus is a ring buffer.
 - The bus follows a speed-first model.
 - A separate slow long-term history store is planned; lagging readers may
   fetch missed messages from that history.
 - The concrete design of the long-term history store is not defined yet.
+
+### Bus Configuration
+
+- The service configuration defines a message length limit for a bus.
+- The service configuration defines the maximum number of messages stored in
+  a bus.
+
+### Publishing Semantics
+
+- A message whose length exceeds the configured limit is rejected.
+- The publishing client is responsible for not submitting an oversized
+  message.
+- When the ring buffer is full, the oldest message is overwritten.
+- Publishing never blocks to wait for free space.
+- Clients are expected to be well-behaved and cooperative.
+- The service does not protect a bus from clients that violate data
+  integrity.
 
 ### Shared Memory and Synchronization
 
@@ -103,6 +121,7 @@ The requirements below are based only on the details confirmed so far.
 - All readers of a bus shall receive all published messages.
 - A bus shall not keep track of its readers.
 - Readers shall track their own read cursors.
+- Reader cursors shall be stored in reader-private memory.
 - Every message shall carry a unique monotonically increasing sequence
   number.
 - Readers shall be able to determine, from their cursor, which messages they
@@ -120,6 +139,15 @@ The requirements below are based only on the details confirmed so far.
   configuration.
 - Dynamic changes to the bus list shall not be supported in the first
   version.
+- Each bus shall enforce the configured message length limit.
+- A message whose length exceeds the configured limit shall be rejected.
+- Each bus shall store no more than the configured maximum number of
+  messages.
+- When a bus ring buffer is full, publishing shall overwrite the oldest
+  message.
+- Publishing shall not block while waiting for free space.
+- The service shall not protect a bus from clients that violate data
+  integrity.
 
 ## Performance Requirements
 
@@ -135,14 +163,9 @@ The requirements below are based only on the details confirmed so far.
 The following topics still need to be decided and will be added to this
 specification once clarified.
 
-- Where reader cursors are stored: in reader-private memory or in shared
-  memory.
 - The exact in-memory layout of a bus and its ring-buffer slots.
 - Whether the sequence number is stored inside each ring-buffer slot or
   tracked separately.
-- The maximum message size and the behavior when a message is larger than
-  the ring buffer.
-- The publisher behavior when the ring buffer is full.
 - How the long-term history store is addressed and how readers fetch missed
   messages from it.
 - How a dead process that holds the pthread_rwlock is handled.
